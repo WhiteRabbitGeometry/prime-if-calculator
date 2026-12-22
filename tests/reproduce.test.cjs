@@ -127,3 +127,72 @@ test('forward verification independently checks canonical status',()=>{
   const r=call('engineDispatch({action:"verifyInverse",p:"31",F:"960",m:6})');
   assert.equal(r.match,false);assert.equal(r.actualF,'15');
 });
+
+test('variable light geometry, single and two sources, and maximum overlap',()=>{
+  for(const N of [1,2,7,17,97,256]){
+    const r=call(`(()=>{let s=labSamples(17,.55,13,${N}),m=labMeasure(s,1);return [s.lights.length,m.hist.length,m.hist.reduce((a,b)=>a+b,0),m.max,m.full]})()`);
+    assert.equal(r[0],N);assert.equal(r[1],N+1);assert.equal(r[2],289);assert.ok(r[3]<=N);
+  }
+  assert.equal(call('labCountFor(18446744073709551615n)'),256);
+});
+test('homeostatic animation stays within bounds and rotates slowly',()=>{
+  const r=call('(()=>{let b={spread:.55,radius:.5,rotation:13},vs=Array.from({length:500},(_,i)=>labMotion(b,i/5));return [Math.min(...vs.map(v=>v.spread)),Math.max(...vs.map(v=>v.spread)),Math.min(...vs.map(v=>v.radius)),Math.max(...vs.map(v=>v.radius)),labMotion(b,1).rotation]})()');
+  assert.ok(r[0]>=.47-1e-10&&r[1]<=.63+1e-10&&r[2]>=.44-1e-10&&r[3]<=.56+1e-10);assert.equal(r[4],15);
+});
+test('generalized field verifies all nonzero elements and CRT phases',()=>{
+  for(let p=2;p<=127;p++)if(trialPrime(p)){
+    const r=call(`(()=>{let f=fieldModel(${p});return [f.lookup.size,f.lookup.has('0,0'),f.left*f.right,new Set(f.points.map((_,k)=>(k%f.left)+','+(k%f.right))).size]})()`);
+    assert.deepEqual(Array.from(r),[p*p-1,false,p*p-1,p*p-1]);
+  }
+});
+
+test('linked interface handlers prefill without inverse execution and support independent controls',()=>{
+  const defaults={fourP:'17',fourX:'4',fourY:'7',fourZ:'11',fourW:'13',labGrid:'17',labSpread:'.55',labRadius:'.5',labRotate:'13',shadowLayer:'outlines',individualLight:'0',labLights:'17',fieldIndex:'97',invBound:'18446744073709551615'};
+  const noop=()=>{};
+  const ctx=new Proxy({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(t,k)=>k in t?t[k]:noop});
+  const nodes=new Map();
+  const elem=id=>{if(!nodes.has(id))nodes.set(id,{value:defaults[id]||'',hidden:false,disabled:false,width:340,textContent:'',innerHTML:'',dataset:{},classList:{toggle:noop},setAttribute:noop,addEventListener:noop,querySelectorAll:()=>[],getContext:()=>ctx});return nodes.get(id)};
+  context.document={getElementById:elem,querySelector:elem,querySelectorAll:()=>[],createElement:()=>elem('buffer')};
+  call('fourBuffer=document.createElement("canvas");wireLab();fourWire();wireInverse();');
+  call('report({a:compute("2",6),b:null,m:6})');
+  assert.equal(elem('invF').value,'3');assert.equal(elem('invM').value,6);assert.equal(elem('invResult').hidden,true);assert.equal(call('inverseLast'),null);
+  assert.equal(elem('fourP').value,'2');assert.equal(elem('fourTotal').textContent,'16');
+  assert.equal(elem('labLights').value,'2');assert.equal(elem('shadowLayer').value,'outlines');assert.match(elem('labMax').textContent,/\/ 2$/);
+  assert.equal(call('activeField.order'),3);
+  call('setLabCount("7")');assert.equal(elem('fourP').value,'2');assert.equal(elem('invF').value,'3');assert.match(elem('labMax').textContent,/\/ 7$/);
+  call('report({a:compute("31",6),b:compute("7",6),m:6})');
+  assert.equal(elem('invF').value,'15');assert.equal(elem('fourP').value,'31');assert.equal(elem('labLights').value,'31');assert.equal(elem('fourPIF').textContent,'15');assert.equal(elem('invResult').hidden,true);
+  call('report({a:compute("97",6),b:null,m:6})');assert.equal(elem('fourTotal').textContent,'88,529,281');assert.equal(elem('fourPIF').textContent,'147');assert.equal(call('activeField.order'),9408);
+  call('report({a:compute("521",6),b:null,m:6})');assert.equal(elem('fourP').value,'521');assert.equal(elem('fourStage').hidden,true);assert.match(elem('labScope').textContent,/256-light preview/);assert.equal(elem('fieldUnavailable').hidden,false);
+  call('report({a:compute("4",6),b:null,m:6})');assert.equal(elem('fourTotal').textContent,'256');assert.equal(call('activeField'),null);
+  call('report({a:compute("17",4),b:null,m:4})');assert.equal(elem('invM').value,4);assert.equal(elem('invSubmit').disabled,true);assert.equal(elem('fourPIF').textContent,'18');
+  call('report({a:compute("2",6),b:null,m:6})');assert.equal(elem('invSubmit').disabled,false);assert.equal(elem('invF').value,'3');assert.equal(elem('invResult').hidden,true);
+});
+
+test('prime shadows of 7 are 6 and 8; composite 6 has midpoint shadows 5 and 7',()=>{
+  for(const [p,L,R,N,F,count] of [[7,6,8,48,48,10],[6,5,7,35,35,4],[19,18,20,360,360,24],[31,30,32,960,15,28]]){
+    let r=call(`primeShadowModel(compute("${p}",6))`);
+    assert.equal(r.left,BigInt(L));assert.equal(r.right,BigInt(R));assert.equal(r.n,BigInt(N));assert.equal(r.F,BigInt(F));assert.equal(r.count,BigInt(count));
+    assert.equal(r.divisors[Number(r.half)-1],r.left);assert.equal(r.divisors[Number(r.half)],r.right);
+  }
+});
+test('central divisor ranks and midpoint for integers through 10,000',()=>{
+  assert.equal(call('(()=>{for(let p=2;p<=10000;p++){let v=primeShadowModel(compute(String(p),6));if(v.left*v.right!==v.n||(v.left+v.right)/2n!==BigInt(p)||v.divisors.length!==Number(v.count))return false}return true})()'),true);
+});
+test('exact 64-bit shadow reconstruction and large-list rendering guard',()=>{
+  let r=call('primeShadowModel(compute("18446744073709551557",6))');
+  assert.equal(r.left,18446744073709551556n);assert.equal(r.right,18446744073709551558n);assert.equal(r.left*r.right,r.n);
+  let big=call('primeShadowModel(compute("963761198401",6))');
+  assert.equal(big.left,963761198400n);assert.equal(big.right,963761198402n);
+  // The closed-form rank and central pair remain available regardless of enumeration.
+  assert.equal(big.half*2n,big.count);if(big.count>50000n){assert.equal(big.divisors,null)}else{assert.equal(big.divisors.length,Number(big.count))}
+});
+test('prime shadows panel uses first and second inputs and explains reduced fingerprint',()=>{
+  call('report({a:compute("7",6),b:compute("6",6),m:6})');
+  const dom=context.document.getElementById('primeShadows');
+  assert.equal(dom.hidden,false);assert.match(dom.innerHTML,/Central factors #5 and #6 of 10/);assert.match(dom.innerHTML,/\(6 \+ 8\) ÷ 2 = 7/);assert.match(dom.innerHTML,/\(5 \+ 7\) ÷ 2 = 6/);
+  assert.equal(context.document.getElementById('invF').value,'48');
+  call('report({a:compute("31",6),b:null,m:6})');assert.match(dom.innerHTML,/fingerprint is smaller than the full shadow product/);
+  assert.match(dom.innerHTML,/30 × 32 = 960/);assert.match(dom.innerHTML,/2<sup>6<\/sup> × 15 = 960/);
+  call('inverseReport(inverseCompute("48","18446744073709551615",6))');assert.match(context.document.getElementById('invResult').innerHTML,/Recovered prime shadows: 6 and 8/);
+});
