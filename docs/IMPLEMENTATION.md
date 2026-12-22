@@ -1,5 +1,7 @@
 # Implementation and computational limits
 
+Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.0.0
+
 ## Standalone architecture
 
 - index.html contains CSS, a BigInt arithmetic engine in a nonexecuting script block, and plain JavaScript UI logic.
@@ -16,13 +18,19 @@ The program uses small-prime trial division and Pollard's rho. Deterministic Mil
 
 Reference for the base set: https://miller-rabin.appspot.com/ .
 
+## Inverse module
+
+`inverseCompute(F,B,m)` searches exact lifts A satisfying p² = FAᵐ+1 for even m ≥ 6, using a BigInt integer root, a bounded multiplier range, and an optional residue wheel modulo 7, 13 and 19. It does not call the factoring routine during inversion. The independent primality test classifies square roots, and composite roots are skipped.
+
+The browser labels the result a prime equation solution until the optional canonical verification calls the forward factorization routine on the recovered prime. Invalid or noncanonical F is not silently treated as a valid fingerprint. The inverse is confined to the unsigned 64-bit prime range and can time out. The Python counterpart, recorded 278-case dataset, tests and benchmark script are in `research/inverse/`.
+
 ## Security and cryptography
 
 This package does not break RSA or provide a new primality test. Its independent primality classifier is Miller–Rabin. The theorem proves uniqueness of a fingerprint on primes, not how to distinguish arbitrary primes from composites using fingerprints.
 
 RSA publishes a modulus formed from two secret primes. Knowing that the modulus is composite does not recover those primes. A method for determining primality is not in itself a method for efficiently factoring an RSA-size composite. The included bounded arithmetic engine is not suitable for analyzing modern RSA key sizes.
 
-No cryptographic use is recommended, and no security guarantee is claimed. A fingerprint is not necessarily shorter than its input and is not a cryptographic hash. Neither a cryptographic break nor an efficient inversion/factorization algorithm has been demonstrated.
+No cryptographic use is recommended, and no security guarantee is claimed. A fingerprint is not necessarily shorter than its input and is not a cryptographic hash. No cryptographic break or efficient blind factorization algorithm has been demonstrated. The bounded multiplier search does not require factoring F, but worst-case complexity still grows exponentially with bit length.
 
 Reference: NIST SP 800-56B Rev. 2, *Recommendation for Pair-Wise Key-Establishment Schemes Using Integer Factorization Cryptography*: https://csrc.nist.gov/pubs/sp/800/56/b/r2/final .
 

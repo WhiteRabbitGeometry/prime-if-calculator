@@ -1,9 +1,9 @@
 # The Matryoshka Projection Theorem
 
-**Benjamin Jason Ortlip — White Rabbit Mosaic / ATLAS**  
-Research argument, release v0.5.0; 22 December 2026.
+**Benjamin Jason Ortlip and WhiteRabbitGeometry**  
+Research argument, release v1.0.0; 22 December 2026.
 
-This document expands the proof in the included December 2026 research note. It is a mathematical argument for examination, not an external referee report. The key ingredient is the classical theorem on positive solutions of Pell's equation.
+This document provides the proof for the December 2026 release. It is a mathematical argument for examination, not an external referee report. The key ingredient is the classical theorem on positive solutions of Pell's equation.
 
 ## Definitions
 
@@ -115,7 +115,21 @@ $$v_\ell(n)\bmod6=(3a+4b)\bmod6.$$
 
 Consequently the ordered pair (K₂(n), K₃(n)) is equivalent to K₆(n) by unique prime factorization and the Chinese remainder theorem. Neither projection is sufficient on the prime domain by itself, as demonstrated by the m = 2 and m = 3 collisions.
 
-### Reconstruction on the image
+### Bounded reconstruction on the image (without factoring F)
+
+Given a canonical F = Kₘ(p²−1), there is a positive integer A satisfying
+
+$$p^2=FA^m+1.$$
+
+For p ≤ B, every possible A lies in the finite range
+
+$$1\le A\le \left\lfloor ((B^2-1)/F)^{1/m}\right\rfloor.$$
+
+Enumerating this range and checking exact squares, then independently testing their roots for primality, finds the prime if it exists in the given bound. No factorization of F is needed. By the theorem, there is at most one prime solution for canonical F and even m ≥ 6. A noncanonical F may admit a prime equation solution without being the actual kernel; verify power-freeness or the forward projection if F was not trusted.
+
+For m=6 and B=2⁶⁴−1, the universal candidate ceiling is 2,642,245. The optional residue wheel eliminates multipliers that cannot produce a square modulo selected small primes. The algorithm's worst-case search is still exponential in input bit length; we have not proved efficient blind factor recovery. See the included inverse experiment for reproducible checks.
+
+### Pell reconstruction on the image
 
 Given a valid F = PIF(p), compute its squarefree part d. Obtain the fundamental positive Pell solution for d, and test the doubling sequence x₁, x₂, x₄, … for prime coordinates with matching fingerprint. This process eventually finds the unique prime for a valid F, assuming exact arithmetic and unbounded resources. No practical runtime bound is asserted; for an invalid F it may not terminate.
 
@@ -125,14 +139,14 @@ For odd primes r < q with the same squarefree part of r²−1 and q²−1, the d
 
 ## What the theorem does not prove
 
-Injectivity is a statement about distinct primes, not a test of whether an arbitrary integer is prime. The map can collide between a composite and a prime (4 and 31). Neither efficient computation nor efficient inversion follows from injectivity.
+Injectivity is a statement about distinct primes, not a test of whether an arbitrary integer is prime. The map can collide between a composite and a prime (4 and 31). Injectivity alone does not imply efficient computation or inversion; the separate bounded lift argument above is not a polynomial-time guarantee.
 
 No claim follows about cryptographic security, efficient integer factorization, the distribution of primes, or the physical existence of higher-dimensional optical objects. The illumination and 4D models are documented separately.
 
 ## References and provenance
 
 - Keith Conrad, *Pell's Equation, I*, section 5, especially theorem 5.3: https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn1.pdf
-- Benjamin Jason Ortlip, *The Prime Identity Fingerprint*, research note v0.1, 20 December 2026 (included PDF).
+- Benjamin Jason Ortlip and WhiteRabbitGeometry, *Prime Identity Fingerprint*, v1.0.0, 22 December 2026 (included PDF).
 - Troika, *Squaring the Circle*, 2013, visual inspiration rather than mathematical authority: https://troika.uk.com/work/works/squaring-the-circle/
 
-The paper and this expanded argument were prepared with AI assistance. Independent verification, peer review, proof-assistant certification, and a literature novelty survey remain outstanding.
+Benjamin Jason Ortlip and WhiteRabbitGeometry are credited for this research. WhiteRabbitGeometry is a human-led experimental AI project. Independent verification, peer review, proof-assistant certification, and a literature novelty survey remain outstanding.

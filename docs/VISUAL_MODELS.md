@@ -1,5 +1,7 @@
 # Visual models and their mathematical scope
 
+Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.0.0
+
 The calculator distinguishes exact arithmetic, exact abstract mathematical models, and simulated optical geometry. The distinction matters: matching a geometric count does not prove a number-theoretic theorem.
 
 ## 1. Factor tiles
