@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software or discuss its results, please cite this release and the research note."
+title: "Prime Identity Fingerprint: Matryoshka Projection Calculator and Proof"
+type: software
+authors:
+  - family-names: Ortlip
+    given-names: Benjamin Jason
+version: 0.5.0
+date-released: 2026-12-22
+abstract: "Standalone calculator and visualization laboratory for power-free projections of the prime square-minus-one map."
+keywords:
+  - primes
+  - Pell equation
+  - power-free kernel
+  - modular arithmetic
+  - visualization
+license: PolyForm-Noncommercial-1.0.0

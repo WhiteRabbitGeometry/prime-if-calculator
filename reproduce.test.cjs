@@ -1,0 +1,107 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const engine=html.match(/<script id="engine" type="text\/plain">([\s\S]*?)<\/script>/)[1];
+const ui=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const context=vm.createContext({Date,document:{createElement:()=>({})}});
+const call=code=>vm.runInContext(code,context);
+vm.runInContext(engine,context);
+const init=ui.indexOf('wireLab();fourWire();');
+assert.ok(init>0,'UI startup marker exists');
+vm.runInContext(ui.slice(0,init),context);
+const compute=(p,m)=>call('compute('+JSON.stringify(String(p))+','+m+')');
+
+// Independent implementation for the finite test range.
+function sieve(limit){
+  const spf=new Uint32Array(limit+1);
+  for(let p=2;p<=limit;p++)if(!spf[p]){
+    spf[p]=p;
+    if(p*p<=limit)for(let j=p*p;j<=limit;j+=p)if(!spf[j])spf[j]=p;
+  }
+  return spf;
+}
+const SPF=sieve(100001);
+function factorSmall(n,map){
+  while(n>1){let p=SPF[n];if(!p)throw Error('Out of reference range');map.set(p,(map.get(p)||0)+1);n/=p}
+}
+function refKernel(p,m){
+  const map=new Map();
+  factorSmall(p-1,map);factorSmall(p+1,map);
+  let F=1n;
+  for(const [l,e] of map)F*=BigInt(l)**BigInt(e%m);
+  return String(F);
+}
+function trialPrime(n){
+  if(!Number.isSafeInteger(n)||n<2)return false;
+  for(let d=2;d*d<=n;d++)if(n%d===0)return false;
+  return true;
+}
+
+test('all embedded JavaScript parses',()=>{assert.doesNotThrow(()=>new vm.Script(engine));assert.doesNotThrow(()=>new vm.Script(ui))});
+test('exact reference examples and composite-domain collision',()=>{
+  for(const [p,F] of [[2,3],[3,8],[7,48],[17,288],[31,15],[97,147],[577,5202]]){
+    let r=compute(p,6);assert.equal(r.F,String(F));assert.equal(r.isPrime,true);
+    assert.equal(BigInt(r.F)*BigInt(r.A)**6n,BigInt(r.n));
+  }
+  assert.equal(compute(4,6).F,compute(31,6).F);
+  assert.equal(compute(4,6).isPrime,false);
+});
+test('sharpness witnesses: all m below six',()=>{
+  for(const [m,p,q,F] of [[2,2,7,3],[3,2,5,3],[4,2,7,3],[5,74731,1164941,5584722360]]){
+    assert.ok(trialPrime(p)&&trialPrime(q));
+    assert.equal(compute(p,m).F,String(F));assert.equal(compute(q,m).F,String(F));
+  }
+});
+test('independent bounded comparison of browser engine for 1,999 inputs',()=>{
+  for(let p=2;p<=2000;p++){
+    const m=2+p%19,r=compute(p,m);
+    assert.equal(r.F,refKernel(p,m),'p='+p+', m='+m);
+    assert.equal(r.isPrime,SPF[p]===p);
+    assert.equal(BigInt(r.F)*BigInt(r.A)**BigInt(m),BigInt(p)**2n-1n);
+  }
+});
+test('independent sieve scan: primes through 100,000, m=4 and even m from 6 to 20',()=>{
+  let count=0,seen=new Map(Array.from({length:9},(_,i)=>[4+2*i,new Map()])),collisions=[];
+  for(let p=2;p<=100000;p++)if(SPF[p]===p){
+    count++;
+    for(const [m,table] of seen){
+      let F=refKernel(p,m);
+      if(table.has(F))collisions.push([m,table.get(F),p]);
+      else table.set(F,p);
+    }
+  }
+  assert.equal(count,9592);
+  assert.deepEqual(collisions,[[4,2,7]]);
+});
+test('unsigned 64-bit range boundary and invalid inputs',()=>{
+  assert.equal(compute('18446744073709551557',6).isPrime,true);
+  let r=compute('18446744073709551615',6);assert.equal(r.isPrime,false);
+  assert.equal(BigInt(r.F)*BigInt(r.A)**6n,BigInt(r.n));
+  assert.throws(()=>compute('18446744073709551616',6));
+  assert.throws(()=>compute('1',6));assert.throws(()=>compute('17',1));
+  assert.throws(()=>compute('17',1001));assert.throws(()=>compute('17.5',6));
+});
+test('CRT optical residue channels reconstruct every supported modulus',()=>{
+  assert.equal(call('(()=>{for(let m=2;m<=1000;m++){let qs=primePowerLenses(m);for(let e=0;e<128;e++)if(residueJoin(e,qs,m)!==e%m)return false}return true})()'),true);
+});
+test('17-light geometry: calibrated count changes with resolution',()=>{
+  const r=call('(()=>{let s=labSamples(17,.55,13),r=labInterval(s,288);return [labMeasure(s,1).full, labMeasure(s,r.mid).full,labMeasure(s,r.mid).max,labMeasure(labSamples(33,.55,13),r.mid).full]})()');
+  assert.deepEqual(Array.from(r),[45,288,17,1085]);
+});
+test('finite-field complex has 288 unique nonzero points and phases',()=>{
+  const r=call('(()=>{let phases=new Set(fieldPoints.map((p,k)=>(k%32)+","+(k%9)));let end=fieldMul(fieldPoints[287],[1,2]);return [fieldLookup.size,fieldLookup.has("0,0"),phases.size,end.join(","),fieldPoints.filter((_,k)=>k%32===0).length,fieldPoints.filter((_,k)=>k%9===0).length]})()');
+  assert.deepEqual(Array.from(r),[288,false,288,'1,0',9,32]);
+});
+test('4D atlas: exhaustive coordinate round trips at all selectable prime sizes',()=>{
+  const result=call('(()=>{let sizes=[2,3,5,7,11,13,17,19,23,29,31],count=0;for(let p of sizes){let seen=new Set();for(let x=0;x<p;x++)for(let y=0;y<p;y++)for(let z=0;z<p;z++)for(let w=0;w<p;w++){let q=[x,y,z,w],uv=fourPixel(...q,p);if(fourDecode(...uv,p).join()!==q.join())throw Error("4D coordinate mismatch");seen.add(uv.join());count++}if(seen.size!==p**4)throw Error("4D cardinality mismatch")}return count})()');
+  assert.equal(result,[2,3,5,7,11,13,17,19,23,29,31].reduce((n,p)=>n+p**4,0));
+});
+test('4D projection ambiguity and PIF are distinct quantities',()=>{
+  let r=call('[fourCounts(17,false,false).candidates,fourCounts(17,true,false).candidates,fourCounts(17,false,true).candidates,fourCounts(17,true,true).candidates,fourCounts(17,true,true).nonzero,fourKernel(17),fourKernel(31)]');
+  assert.deepEqual(Array.from(r),[83521,289,289,1,288,288,15]);
+});
