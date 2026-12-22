@@ -1,7 +1,7 @@
 # Matryoshka inverse reconstruction — factorization-free bounded lift search
 
 Benjamin Jason Ortlip / WhiteRabbitGeometry, 22 December 2026  
-Research module included in Prime Identity Fingerprint v1.0.0.
+Research module included in Prime Identity Fingerprint v1.2.0.
 
 ## The result
 
@@ -88,7 +88,7 @@ The benchmark rewrites results.csv and summary.json. The supplied measurements a
 
 ## References
 
-- Companion Matryoshka Projection Theorem proof, PIF release v1.0.0 (Ortlip and WhiteRabbitGeometry, 2026).
+- Companion Matryoshka Projection Theorem proof, PIF release v1.2.0 (Ortlip and WhiteRabbitGeometry, 2026).
 - Deterministic Miller–Rabin base set: https://miller-rabin.appspot.com/
 - Standard exact integer square root: https://docs.python.org/3/library/math.html#math.isqrt
 - Classical Pell inverse route: https://crypto.stanford.edu/pbc/notes/contfrac/pell.html
