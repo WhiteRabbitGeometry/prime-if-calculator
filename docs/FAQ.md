@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.0.0
+Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.2.0
 
 **What am I calculating?**  
 The mth-power-free part of p²−1, not the prime factorization of p itself.
@@ -31,3 +31,6 @@ Yes, within the noncommercial license terms; see LICENSE. Cite the research note
 
 **How do I report a counterexample?**  
 Supply two distinct verified primes p and q, even m≥6, and their equal exact kernels. A collision involving a composite or a smaller modulus is not a counterexample to the stated theorem.
+
+**What are the prime shadows?**  
+The central divisors of p²−1 are p−1 and p+1. For 7 they are 6 and 8, with product 48 and mean 7. They are not generally the central factors of the reduced fingerprint (for 31 the product is 960 but the fingerprint is 15). The midpoint identity holds for composite inputs as well.

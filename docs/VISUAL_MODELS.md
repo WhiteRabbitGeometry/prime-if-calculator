@@ -1,8 +1,12 @@
 # Visual models and their mathematical scope
 
-Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.0.0
+Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.2.0
 
 The calculator distinguishes exact arithmetic, exact abstract mathematical models, and simulated optical geometry. The distinction matters: matching a geometric count does not prove a number-theoretic theorem.
+
+## Prime shadows: central factor reconstruction
+
+The displayed left and right shadows are p−1 and p+1. They straddle p and are adjacent central divisors of the full product p²−1. The 7 example gives 6 × 8 = 48, occupying divisor ranks 5 and 6 of ten. The display distinguishes the full product and the actual reduced kernel, and works for composite inputs too; it is not a primality test. Complete divisor pairs are paginated up to 50,000 divisors, with exact central ranks shown even above that rendering ceiling. This is an arithmetic visualization, distinct from the physical shadow experiment.
 
 ## 1. Factor tiles
 
@@ -24,7 +28,7 @@ This is an arithmetic relation, not a statement that a particular number of phys
 
 ## 3. Exact 4D binocular space
 
-For a selected prime p, define V = Fₚ⁴. The left eye observes πL(x,y,z,w) = (x,y), and the right eye observes πR(x,y,z,w) = (z,w). The combined map (πL,πR) is a bijection V → Fₚ² × Fₚ².
+For a selected prime p, define V = Fₚ⁴. For composite sizes the same coordinate construction holds on a product of four sets, without a prime-field interpretation. The left eye observes πL(x,y,z,w) = (x,y), and the right eye observes πR(x,y,z,w) = (z,w). The combined map (πL,πR) is a bijection V → Fₚ² × Fₚ².
 
 - Domain cardinality p⁴.
 - Each projection has p² possible outputs and a p²-point fiber for each output.
@@ -38,11 +42,11 @@ The link to PIF is conditional: PIF(17)=17²−1=288 because no sixth-power fact
 
 ## 4. Optical laboratory
 
-Seventeen equally spaced point lights lie on a ring at height 2. An opaque disk of radius b lies at height 1 and a receiving plane is at height 0. For source horizontal coordinates (sₓ,sᵧ), rays through the obstruction form a shadow disk centered at (−sₓ,−sᵧ), of radius 2b.
+A selected number N of equally spaced point lights lie on a ring at height 2. An opaque disk of radius b lies at height 1 and a receiving plane is at height 0. For source horizontal coordinates (sₓ,sᵧ), rays through the obstruction form a shadow disk centered at (−sₓ,−sᵧ), of radius 2b.
 
-The overlap density at a screen point is the number of disks containing it, bounded by 17. Full umbra means all 17 sources are blocked (not physical vacuum). The software samples the square [−1,1]² at cell centers.
+The overlap density at a screen point is the number of disks containing it, bounded by N. Full umbra means all N sources are blocked (not physical vacuum). The software samples the square [−1,1]² at cell centers.
 
-With ring radius 0.55, rotation 13°, and disk radius 0.5:
+For the original 17-light example, with ring radius 0.55, rotation 13°, and disk radius 0.5:
 
 - 17×17 sample grid: 45 full-umbra samples.
 - Calibrating the disk radius to approximately 0.9401323 yields 288 samples on that grid.
@@ -61,3 +65,7 @@ This is a mathematical interpretation of the cardinality 288; these phase coordi
 ## How to interpret the visuals
 
 An observer is a specified map. A shadow is its image; its hidden information consists of the states in a fiber. For linear projections, the zero fiber is the kernel. The word “void” in this project is a visualization metaphor for that nullspace or for complete obstruction, not a claim of physical emptiness.
+
+## Linked laboratory controls (introduced in v1.1.0)
+
+A successful calculator run synchronizes the first input and its actual fingerprint/power. The inverse is prefilled but waits for a deliberate reconstruction. The binocular viewer keeps the original coordinate size rather than substituting a fingerprint. It renders sizes through 127 (larger sizes use exact cardinalities only); beyond 31 the atlas uses subpixel display marks. The optical model renders the selected count up to 256; larger inputs show a clearly marked preview with no calibration. Outlines are the default and fit the full circles; the dashed square marks the sampled screen, with density, full umbra, maximum overlap and single light available separately. The sampling slider spans 9–129 odd grid sizes. Animation oscillates radii about their initial values within slider limits and rotates at two degrees per second; pause or adjust any geometry control to stop it. The field view generalizes the original 17 example to primes through 127, including the quadratic extension at p=2. Independent controls can change each lab without changing the main calculator.

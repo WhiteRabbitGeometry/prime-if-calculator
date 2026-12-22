@@ -1,6 +1,6 @@
 # Implementation and computational limits
 
-Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.0.0
+Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.2.0
 
 ## Standalone architecture
 
@@ -39,3 +39,7 @@ Reference: NIST SP 800-56B Rev. 2, *Recommendation for Pair-Wise Key-Establishme
 Tests use a separate sieve and integer-factorization implementation to compare many small cases, explicit collision witnesses, and the exact mathematical projections and optical model. They also syntax-check the embedded JavaScript. They do not constitute a universal proof, full cross-browser accessibility audit, or independent peer review. The release has not been live browser playtested.
 
 For reporting a reproducible failure, include the input, modulus, exact decimal fingerprints, factorization if available, environment and version.
+
+## Prime shadows display
+
+The midpoint and divisor ranks use exact BigInt arithmetic from the already-computed factorization; the divisor count is the product of (e+1) over all factor exponents. For up to 50,000 divisors, the UI enumerates and sorts the complete divisor sequence and verifies its central pair; larger sequences are not allocated. The midpoint p and full product p²−1 remain exact across the forward calculator’s entire range.
