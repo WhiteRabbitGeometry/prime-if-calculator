@@ -105,3 +105,25 @@ test('4D projection ambiguity and PIF are distinct quantities',()=>{
   let r=call('[fourCounts(17,false,false).candidates,fourCounts(17,true,false).candidates,fourCounts(17,false,true).candidates,fourCounts(17,true,true).candidates,fourCounts(17,true,true).nonzero,fourKernel(17),fourKernel(31)]');
   assert.deepEqual(Array.from(r),[83521,289,289,1,288,288,15]);
 });
+
+test('bounded inverse reconstructs the recorded 278 valid fingerprints',()=>{
+  const csv=fs.readFileSync(path.join(__dirname,'..','research','inverse','results.csv'),'utf8').trim().split(/\r?\n/);
+  const columns=csv.shift().split(',');assert.equal(csv.length,278);
+  for(const line of csv){let row=Object.fromEntries(line.split(',').map((v,i)=>[columns[i],v]));let r=call('inverseCompute('+JSON.stringify(row.F)+',"18446744073709551615",6)');assert.equal(r.p,row.p);assert.equal(r.A,row.A);assert.equal(r.checks,Number(row.checks))}
+});
+test('inverse negative control, finite bounds, and composite roots',()=>{
+  const r=call('inverseCompute("2","18446744073709551615",6)');
+  assert.equal(r.p,null);assert.equal(r.reason,'exhausted');assert.equal(r.checks,123924);
+  assert.equal(call('inverseCompute("147","96",6)').p,null);
+  assert.equal(call('inverseCompute("147","97",6)').p,'97');
+  assert.equal(call('inverseCompute("15","18446744073709551615",6)').composites,1);
+  assert.equal(call('inverseCompute("4","18446744073709551615",6)').reason,'square_F_impossible');
+  assert.throws(()=>call('inverseCompute("147","18446744073709551615",5)'));
+});
+test('forward verification independently checks canonical status',()=>{
+  assert.equal(call('engineDispatch({action:"verifyInverse",p:"97",F:"147",m:6})').match,true);
+  // A noncanonical F=960 admits p=31 when A=1, but it is not PIF(31).
+  assert.equal(call('inverseCompute("960","18446744073709551615",6)').p,'31');
+  const r=call('engineDispatch({action:"verifyInverse",p:"31",F:"960",m:6})');
+  assert.equal(r.match,false);assert.equal(r.actualF,'15');
+});
