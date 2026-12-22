@@ -1,5 +1,7 @@
 # Contributing and verification
 
+Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.0.0
+
 Independent verification and mathematical critique are welcome.
 
 - For a proposed counterexample, report distinct verified prime inputs, the even modulus ≥6, and both exact factorizations and kernels.
