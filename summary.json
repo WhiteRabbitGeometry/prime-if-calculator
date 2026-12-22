@@ -1,0 +1,67 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "random_seed": 17288,
+  "random": {
+    "n": 256,
+    "A1": 218,
+    "A_le_2": 255,
+    "max_A": 4,
+    "max_checks": 4,
+    "median_checks": 1.0,
+    "median_inverse_ms": 0.054750999999999994,
+    "median_forward_ms": 0.2442375,
+    "max_inverse_ms": 1.691541
+  },
+  "forced": {
+    "n": 14,
+    "A1": 0,
+    "A_le_2": 1,
+    "max_A": 512,
+    "max_checks": 361,
+    "median_checks": 24.0,
+    "median_inverse_ms": 0.16101300000000002,
+    "median_forward_ms": 0.0472445,
+    "max_inverse_ms": 1.082976
+  },
+  "total": 278,
+  "all_recovered": true,
+  "largest_multiplier_example": {
+    "kind": "forced-512",
+    "p": 180143985094819841,
+    "F": 1801439850948198420,
+    "A": 512,
+    "bound": 2395,
+    "checks": 361,
+    "raw_checks": 512,
+    "composite_squares": 0,
+    "forward_ms": 0.770474,
+    "inverse_ms": 0.486408,
+    "plain_ms": 0.261848
+  },
+  "negative_control": {
+    "F": 2,
+    "wheel": {
+      "prime": null,
+      "multiplier": null,
+      "square_checks": 123924,
+      "prime_checks": 0,
+      "composite_squares": 0,
+      "lift_bound": 2353973,
+      "reason": "exhausted"
+    },
+    "wheel_ms": 101.939645,
+    "plain": {
+      "prime": null,
+      "multiplier": null,
+      "square_checks": 2353973,
+      "prime_checks": 0,
+      "composite_squares": 0,
+      "lift_bound": 2353973,
+      "reason": "exhausted"
+    },
+    "plain_ms": 1707.225395
+  },
+  "absolute_uint64_lift_bound": 2642245,
+  "square_free_minimum_bound": 2353973
+}

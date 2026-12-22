@@ -1,106 +1,97 @@
-# Prime Identity Fingerprint (PIF)
+# Matryoshka inverse reconstruction — factorization-free bounded lift search
 
-**White Rabbit Mosaic / ATLAS — Benjamin Jason Ortlip**
+Benjamin Jason Ortlip / WhiteRabbitGeometry, 22 December 2026  
+Research module included in Prime Identity Fingerprint v1.0.0.
 
-An offline, dependency-free calculator and interactive visual laboratory for the Matryoshka Projection Theorem. Calculate a prime's power-free fingerprint, inspect its arithmetic, compare two inputs, and explore complementary projections.
+## The result
 
-## Try it
+For even m ≥ 6, a valid fingerprint F = Kₘ(p²−1) satisfies the exact identity
 
-Open [index.html](index.html) in a modern browser. If GitHub displays source instead of rendering it, download the file and open it locally, or use GitHub Pages (see below).
+$$p^2=F A^m+1,$$
 
-1. Enter an integer p, and optionally a second integer q.
-2. Set the power m (default: **6**).
-3. Click **Calculate**. The calculator verifies primality separately and shows the factorization of p² − 1, discarded powers, and remaining fingerprint.
-4. Switch between factor tiles, illumination channels, the 4D binocular viewer, and the 17-light / finite-field laboratory.
+where A is the positive integer whose mth power was removed.
 
-No installation, account, server, external library or network is needed to calculate. The HTML is the complete application. Reference hyperlinks are optional.
+Rather than factor F or scan primes, try the possible positive integers A in increasing order. Compute the exact integer square root of F Aᵐ+1. When the result is a perfect square, independently test whether its root is prime. The projection theorem implies that at most one prime can match a **canonical** fingerprint. A composite square root is not sufficient.
 
-## What does it do?
+This is a direct inversion procedure; the only primality classification used by the implementation is established deterministic 64-bit Miller–Rabin.
 
-For a positive integer n, let vℓ(n) denote the exponent of prime ℓ in n. Define
+## Finite bound and correctness
 
-$$K_m(n)=\prod_{\ell\ \text{prime}} \ell^{v_\ell(n)\bmod m}.$$
+Assume 2 ≤ p ≤ B. Then
 
-The Prime Identity Fingerprint is
+$$A\le\left\lfloor\left(\frac{B^2-1}{F}\right)^{1/m}\right\rfloor.$$
 
-$$\mathrm{PIF}(p)=K_6(p^2-1).$$
+The search exhausts every possible multiplier within this bound, so it is complete on that finite domain. All arithmetic, including the root bound and square checks, uses Python integers. For m=6, B=2⁶⁴−1, and any positive F, the absolute multiplier ceiling is 2,642,245. A square F cannot occur for even m since that would make p²−1 a square.
 
-Square p, subtract one, factor the result, reduce each exponent modulo 6, and multiply the retained factors.
+The algorithm accepts F as a claimed power-free fingerprint. If F is not actually mth-power-free, finding a prime solution only certifies the equation, not that F equals its canonical fingerprint. A trusted forward calculation or separate verification of power-freeness is necessary for that assertion. The benchmark generates every positive case using a separate factorization-based forward oracle. The negative control F=2 is canonical.
 
-For example, p = 97:
+This is O((B²/F)^(1/m)) candidate square checks, ignoring their bit-operation cost. For m=6 the universal upper bound is O(B^(1/3)), substantially fewer candidates than scanning an entire bound B, but still exponential in the worst-case bit length. No polynomial-time inversion or factorization theorem follows.
 
-$$97^2-1=9408=2^6\cdot 3\cdot 7^2.$$
+### Residue wheel
 
-Discard the sixth power, leaving $3\cdot 7^2=147$. The fingerprint of 97 is **147**.
+An optional filter eliminates multipliers that cannot yield a square modulo 7, 13 or 19. It builds admissible residues modulo 1729 and enumerates them in increasing order after the first 32 lifts. Every true perfect square necessarily passes these modular checks, so the filter introduces no false negatives. It reduces square checks but may add setup overhead on short searches.
 
-### Matryoshka Projection Theorem
+### Why small removed multipliers are plausible
 
-For every even m ≥ 6, the map p ↦ Kₘ(p²−1) is injective on the positive primes. At m = 4 the only prime collision consists of 2 and 7. Each smaller modulus 2–5 has at least one collision. The included pen-and-paper argument establishes these statements conditional only on standard positive Pell theory; the result has not been independently refereed or proof-assistant certified.
+The following exact congruences explain why the randomly sampled multipliers are frequently small. For an odd prime p, 2 divides A (at m=6) exactly when p ≡ ±1 (mod 32); one of p−1 and p+1 contributes exactly one factor of 2. For an odd prime ℓ, ℓ divides A exactly when p ≡ ±1 (mod ℓ⁶), since no odd prime divides both p−1 and p+1. Large removed powers therefore impose strong arithmetic constraints. These identities do not establish a distributional theorem or a worst-case small multiplier bound.
 
-**[Read the full proof](docs/PROOF.md)** · [Original research note (PDF)](docs/Prime_Identity_Fingerprint_Research_Note_v0.1.pdf)
+## Reproduced experiment
 
-The conjecture was investigated in the author's Matryoshka project. Here the claimed statement and its supporting proof are presented for public scrutiny. Novelty relative to the literature has not been independently established.
+256 random primes across 16-, 32-, 48-, and 64-bit ranges (64 per range), 14 specially constructed congruence primes, and 8 known examples were tested. The random generator and deterministic prime test are documented in benchmark.py; seed=17288. Random sampling uses independent odd candidate draws followed by primality rejection. The forced examples intentionally create large removed powers. All 278 fingerprints were recovered by both the plain search and the residue wheel.
 
-### Why the visual layers?
+| Random sample metric | Result |
+|---|---:|
+| Total | 256 |
+| A=1 | 218 |
+| A≤2 | 255 |
+| Maximum A | 4 |
+| Median inverse time on this run | 0.054751 ms |
+| Median reference forward time on this run | 0.244238 ms |
 
-| Layer | Exact meaning |
-| --- | --- |
-| Factor tiles | Each tile denotes a prime-factor occurrence. Complete groups of m are removed. |
-| Modular illumination | Each light is a modular residue channel; coprime channels reconstruct the combined residue. |
-| 4D binocular viewer | Two coordinate projections of a finite four-dimensional space reconstruct one registered point. |
-| Physical illumination | A chosen ring of 17 lights casts overlapping shadow disks; overlap counts depend on geometry and sampling. |
-| Finite-field complex | The 288 nonzero points of a field of size 17² admit exact 32-state and 9-state coordinates. |
+Largest forced multiplier observed: 512, with p=180143985094819841 and F=1801439850948198420. Plain inversion took 512 square checks; the residue filter took 361. The measured plain time was 0.262 ms versus 0.486 ms with the wheel, demonstrating that reducing checks is not always faster on small problems.
 
-The optical and geometric models are visual analogies or separate mathematical constructions, not proofs of injectivity. [Read the model documentation](docs/VISUAL_MODELS.md).
+Negative control F=2: no solution within the entire 64-bit bound. Plain search checked 2,353,973 candidates (1.707 seconds on this run); the residue-wheel search checked 123,924 candidates (0.102 seconds). Both returned no preimage in range.
 
-## Important limitations
+Timing is machine-dependent and compares different operations on a small sample; it is not a benchmark against all possible inversion or factorization algorithms. SymPy factorint generated the forward oracle; the inverse itself does not use it. Raw rows and summary are included.
 
-- The fingerprint is **not a primality test**, a nearest-prime finder, or a demonstrated efficient factorization algorithm.
-- The calculator accepts positive integers from 2 to 2⁶⁴−1 and m from 2 to 1000, uses exact BigInt arithmetic for factorization, and may time out on difficult inputs. Its separate primality classifier uses deterministic Miller–Rabin in the supported range.
-- A composite can share a fingerprint with a prime. For example, K₆(4²−1) = K₆(31²−1) = 15. The theorem is prime-domain only.
-- No cryptographic break, collision-resistant hash, compression guarantee, or efficiency guarantee for inversion is claimed.
-- The proof establishes injectivity for even m ≥ 6, not for all odd m ≥ 7.
-- The optional visual experiments use bounded, explicitly defined finite models.
+## Factor recovery: what is and is not established
 
-See [implementation and security notes](docs/IMPLEMENTATION.md) and [FAQ](docs/FAQ.md).
+If a composite integer N and a valid fingerprint of a prime factor p are supplied, the inverse can recover p and the exact quotient N/p if the bound includes p. This is **recovery given side information**, not blind factorization.
 
-## Reproduce the checks
+If only N is supplied, its own fingerprint Kₘ(N²−1) necessarily divides N²−1, and
 
-Install Node.js 20 or newer if desired. The calculator itself does not require Node.
+$$\gcd(N,K_m(N^2-1))=1.$$
+
+Thus taking the gcd of a composite with its own fingerprint does not expose any nontrivial factor. That does not rule out every future structural route, but it rules out this direct approach. Distinct factors of N need not have visible fingerprints in N²−1.
+
+No RSA break, blind efficient factorization, or cryptographic security claim is made. The prototype's deterministic primality classifier supports at most unsigned 64-bit integers. Public fingerprints are not secrecy-preserving representations; the intended use is mathematical identification. Worst-case scaling beyond bounded examples is unresolved.
+
+## Reproduce
+
+Python 3.10+; no dependencies for the inverse or unit tests.
 
 ```sh
-npm test
+python inverse.py 147
+python inverse.py 15 --bound 31
+python inverse.py 2 --no-wheel
+python -m unittest -v test_inverse.py
 ```
 
-No dependencies need to be installed. The tests load the exact JavaScript from index.html, check known examples and collisions, compare the fingerprint to a separate sieve-based implementation, test modular reconstruction, the optical experiment, and the finite-field and 4D constructions. GitHub Actions runs the same tests on pushes and pull requests.
+The benchmark alone needs SymPy, version 1.14 used for this run.
 
-Tests are finite corroboration, not a replacement for the mathematical proof. The release was also syntax-checked; live browser rendering has not been independently verified.
+```sh
+python -m pip install sympy==1.14.0
+python benchmark.py
+```
 
-## Publish on GitHub
+The benchmark rewrites results.csv and summary.json. The supplied measurements are the original run.
 
-1. Create a new repository under your own GitHub account.
-2. Unzip this package, and upload the contents of the inner project folder (including dotfiles) to the repository root.
-3. To host the calculator, open **Settings → Pages**, choose deployment from a branch, select your default branch and the root folder, then save.
-4. Share the generated Pages URL, or distribute the standalone index.html directly.
+## References
 
-No backend, build command, or external credentials are required. This package does not create or publish a repository by itself.
+- Companion Matryoshka Projection Theorem proof, PIF release v1.0.0 (Ortlip and WhiteRabbitGeometry, 2026).
+- Deterministic Miller–Rabin base set: https://miller-rabin.appspot.com/
+- Standard exact integer square root: https://docs.python.org/3/library/math.html#math.isqrt
+- Classical Pell inverse route: https://crypto.stanford.edu/pbc/notes/contfrac/pell.html
+- NIST SP 800-56B Rev.2 (RSA context): https://csrc.nist.gov/pubs/sp/800/56/b/r2/final
 
-## Cite this work
-
-Please cite the author and version when discussing the project:
-
-> Ortlip, Benjamin Jason. (2026). *Prime Identity Fingerprint: Matryoshka Projection Calculator and Proof*, v0.5.0. WhiteRabbitGeometry. Independent research software and note.
-
-See [CITATION.cff](CITATION.cff). When a public repository URL or DOI exists, add it to your citation. Do not cite a nonexistent DOI.
-
-AI assistance: OpenAI ChatGPT assisted with exploration, proof development, implementation, testing and documentation. DeepSeek contributed adversarial examination to the original research note. Neither constitutes independent peer review.
-
-## License
-
-Source-available for noncommercial use. Software: **PolyForm Noncommercial 1.0.0**. Documentation and authored explanatory text: **CC BY-NC 4.0**. Commercial use of the licensed materials outside the licenses' permissions requires separate authorization. See [LICENSE](LICENSE) for the exact scope and official legal terms.
-
-Mathematical facts, ideas and algorithms as such are not made exclusive by these copyright licenses. Ordinary scholarly citation and uses permitted by applicable law remain unaffected.
-
-## Contribute
-
-Please report exact inputs, exact modulus, expected and observed outputs, and reproduction steps. See [CONTRIBUTING.md](CONTRIBUTING.md). Counterexamples and independent proof checking are welcome.
+Credit: Benjamin Jason Ortlip and WhiteRabbitGeometry (human-led experimental AI project). The bounded inversion argument is elementary and reproducible; algorithmic novelty has not been established. No external peer review or proof-assistant certification has been performed.
