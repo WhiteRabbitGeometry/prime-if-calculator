@@ -1,6 +1,6 @@
 # Contributing and verification
 
-Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.0.0
+Benjamin Jason Ortlip and WhiteRabbitGeometry · v1.2.0
 
 Independent verification and mathematical critique are welcome.
 
