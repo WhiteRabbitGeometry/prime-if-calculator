@@ -23,7 +23,7 @@ $$K_m(n)=\prod_{\ell\ \text{prime}} \ell^{v_\ell(n)\bmod m}.$$
 
 The Prime Identity Fingerprint is
 
-$$\operatorname{PIF}(p)=K_6(p^2-1).$$
+$$\mathrm{PIF}(p)=K_6(p^2-1).$$
 
 Square p, subtract one, factor the result, reduce each exponent modulo 6, and multiply the retained factors.
 
